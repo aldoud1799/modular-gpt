@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training outputs and checkpoints
+outputs/
+gpt_training/
+gpt_hf_learning/
+gpt_trainer_check/
+checkpoint-*/
+final-step-*/
+runs/
+wandb/
+logs/
+*.log
+
+# Model weights and cached tensors
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Dataset and Hugging Face caches
+.cache/
+data/
+datasets/
+*.arrow
+*.parquet
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
