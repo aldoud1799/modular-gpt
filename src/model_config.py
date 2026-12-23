@@ -1,16 +1,27 @@
-CONTEXT_LENGTH = 256
-BATCH_SIZE =2
+from pathlib import Path
 
-N_EMBD =256
-N_HEAD =8
-N_LAYER =4
+CONTEXT_LENGTH = 2048
+N_EMBD =1024
+N_HEAD =16
+N_LAYER =40
 N_KV_HEAD =4
-HIDDEN_DIM =1024
+HIDDEN_DIM =4096
 DROPOUT = 0.03
 ROPE_THETA =10000
 
-OUTPUT_DIR = r"C:\Users\PC\Desktop\Ai\Training\GPT\outputs"
-DATASET_NAME = "roneneldan/TinyStories"
+
+if Path("/kaggle/working").is_dir():
+    BASE_DIR = Path("/kaggle/working")
+elif Path("/content").is_dir():
+    BASE_DIR = Path("/content")
+else:
+    BASE_DIR = Path(__file__).resolve().parents[1]
+
+OUTPUT_DIR = str(BASE_DIR / "outputs" / "modular-gpt")
+Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
+
+DATASET_NAME = "nvidia/Nemotron-Pretraining-Code-v1"
+DATASET_CONFIG = "Synthetic-Code"
 
 TRAIN_BATCH =1
 EVAL_BATCH =1
@@ -32,9 +43,8 @@ EVAL_STEPS =250
 
 
 class GPTConfig:
-    def __init__(self,CONTEXT_LENGTH,BATCH_SIZE,VOCAB_SIZE,N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA):
+    def __init__(self,CONTEXT_LENGTH,VOCAB_SIZE,N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA):
         self.context_length = CONTEXT_LENGTH
-        self.batch_size = BATCH_SIZE
         self.vocab_size = VOCAB_SIZE
         self.n_embd =  N_EMBD
         self.n_head = N_HEAD
@@ -46,12 +56,11 @@ class GPTConfig:
         self.dropout= DROPOUT #store value
         self.rope_theta = ROPE_THETA
 
-def create_model_config(CONTEXT_LENGTH, BATCH_SIZE, VOCAB_SIZE, N_EMBD,
+def create_model_config(CONTEXT_LENGTH, VOCAB_SIZE, N_EMBD,
                         N_HEAD, N_LAYER, N_KV_HEAD, HIDDEN_DIM,
                         DROPOUT, ROPE_THETA):
     config = GPTConfig(
         CONTEXT_LENGTH=CONTEXT_LENGTH,
-        BATCH_SIZE=BATCH_SIZE,
         VOCAB_SIZE=VOCAB_SIZE,
         N_EMBD=N_EMBD,
         N_HEAD=N_HEAD,

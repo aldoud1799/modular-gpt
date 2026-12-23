@@ -1,8 +1,14 @@
 from datasets import load_dataset
 from transformers import DataCollatorForLanguageModeling
 
-def load_data(dataset_name):
-    dataset = load_dataset(dataset_name)
+def load_data(dataset_name,dataset_config):
+    dataset = load_dataset(
+    dataset_name,
+    dataset_config,
+    split="train",
+    streaming=True,
+    token=True,
+)
     return dataset
 
 def tokenize(batch,tokenizer,context_length):
