@@ -1,4 +1,5 @@
 from pathlib import Path
+import wandb
 
 CONTEXT_LENGTH = 2048
 N_EMBD =1024
@@ -20,30 +21,38 @@ else:
 OUTPUT_DIR = str(BASE_DIR / "outputs" / "modular-gpt")
 Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
 
-DATASET_NAME = "nvidia/Nemotron-Pretraining-Code-v1"
-DATASET_CONFIG = "Synthetic-Code"
+DATASET_NAME = "nvidia/Nemotron-Pretraining-Specialized-v1.2"
+DATASET_CONFIG = "Nemotron-Pretraining-Fact-Seeking"
 
 TRAIN_BATCH =1
 EVAL_BATCH =1
+MAX_STEPS = -1
 TRAIN_EPOCHES =1
 LR = 1e-4
 WEIGHT_DECAY =0.01
 GRAD_ACCUM_STEPS =16
 LOSS_ONLY =True
-LR_SCHEDULAR ="cosine"
-WARMUP_STEPS = 10
+
 FP16 = True
-REPORT_TO = "none"
+REPORT_TO = "wandb"
 SAVE_STRATEGY = "steps"
 SAVE_STEPS =250
 LOGGING_STEPS =10
-EVAL_STRATEGY ="steps"
-EVAL_STEPS =250
+EVAL_STRATEGY ="no"
+EVAL_STEPS =0
 
+LOSS_ONLY = True
+LR_SCHEDULAR ="cosine"
+WARMUP_STEPS = 10
 
+# =========================================================================
+# GPT MODEL CLASS
+# =========================================================================
 
 class GPTConfig:
-    def __init__(self,CONTEXT_LENGTH,VOCAB_SIZE,N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA):
+    def __init__(self,CONTEXT_LENGTH,VOCAB_SIZE,N_EMBD,
+                 N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,
+                 DROPOUT,ROPE_THETA):
         self.context_length = CONTEXT_LENGTH
         self.vocab_size = VOCAB_SIZE
         self.n_embd =  N_EMBD
@@ -55,6 +64,10 @@ class GPTConfig:
         self.hidden_dim = HIDDEN_DIM
         self.dropout= DROPOUT #store value
         self.rope_theta = ROPE_THETA
+
+# =========================================================================
+# MODEL CREATING METHOD
+# =========================================================================
 
 def create_model_config(CONTEXT_LENGTH, VOCAB_SIZE, N_EMBD,
                         N_HEAD, N_LAYER, N_KV_HEAD, HIDDEN_DIM,
@@ -71,3 +84,15 @@ def create_model_config(CONTEXT_LENGTH, VOCAB_SIZE, N_EMBD,
         ROPE_THETA=ROPE_THETA,
     )
     return config
+
+# =========================================================================
+# WEIGHTS & BIASES
+# =========================================================================
+WANDB_ENTITY = "abdullah-abbas-ilxonwat"
+WANDB_PROJECT = "gpt-from-scratch"
+
+WANDB_RUN_ID = "modular-gpt-code-01"
+WANDB_RESUME = "allow"
+
+WANDB_LOG_MODEL = "checkpoint"
+WANDB_WATCH = "false"
