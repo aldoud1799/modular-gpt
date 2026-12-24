@@ -72,7 +72,7 @@ EVAL_STEPS =0
 
 LOSS_ONLY = True
 LR_SCHEDULAR ="cosine"
-WARMUP_STEPS = 10
+WARMUP_STEPS = 200
 
 # =========================================================================
 # GPT MODEL CLASS

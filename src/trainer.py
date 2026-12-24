@@ -19,7 +19,8 @@ def create_training_args(output_dir,train_batch,eval_batch,train_epoches,lr,weig
         save_steps=save_steps,
         logging_steps=logging_steps,
         eval_strategy=eval_strategy,
-        eval_steps = eval_steps
+        eval_steps = eval_steps,
+        save_total_limit=1,
     )
     return trainig_args
 
