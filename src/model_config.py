@@ -18,7 +18,17 @@ elif Path("/content").is_dir():
 else:
     BASE_DIR = Path(__file__).resolve().parents[1]
 
-STAGE = "general"  # general -> fact-seeking -> code
+STAGE = "general"
+
+DATASET_NAME = "nvidia/Nemotron-CC-v2"
+DATASET_CONFIG = "High-Quality"
+
+"""
+STAGE = "general"
+
+DATASET_NAME = "nvidia/Nemotron-CC-v2"
+DATASET_CONFIG = "High-Quality"
+"""
 
 PREVIOUS_STAGE = {
     "general": None,
@@ -39,8 +49,6 @@ PREVIOUS_STAGE_DIR = (
     if previous_stage else None
 )
 
-DATASET_NAME = "nvidia/Nemotron-Pretraining-Specialized-v1.2"
-DATASET_CONFIG = "Nemotron-Pretraining-Fact-Seeking"
 
 TRAIN_BATCH =1
 EVAL_BATCH =1
