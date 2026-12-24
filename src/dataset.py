@@ -1,14 +1,20 @@
 from datasets import load_dataset
 from transformers import default_data_collator
 
-def load_data(dataset_name,dataset_config):
+def load_data(dataset_name, dataset_config=None, data_files=None):
     dataset = load_dataset(
-    dataset_name,
-    dataset_config,
-    split="train",
-    streaming=False,
-    token=True,
-)
+        dataset_name,
+        dataset_config,
+        data_files=data_files,
+        split="train",
+        streaming=False,
+    )
+
+    if "text" not in dataset.column_names:
+        raise ValueError(
+            f"Expected a 'text' column; found {dataset.column_names}"
+        )
+
     return dataset
 
 """def tokenize(batch,tokenizer,context_length):

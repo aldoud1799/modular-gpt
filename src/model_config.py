@@ -20,8 +20,12 @@ else:
 
 STAGE = "general"
 
-DATASET_NAME = "nvidia/Nemotron-CC-v2"
-DATASET_CONFIG = "High-Quality"
+DATASET_NAME = "HuggingFaceFW/fineweb-edu"
+DATASET_CONFIG = "sample-10BT"
+
+DATASET_FILES = {
+    "train": ["sample/10BT/000_00000.parquet"],
+}
 
 """
 STAGE = "general"

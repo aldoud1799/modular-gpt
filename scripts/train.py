@@ -66,7 +66,11 @@ if not last_checkpoint and PREVIOUS_STAGE_DIR is not None:
 # =========================================================================
 # LOADING AND BATCHING DATASET
 # =========================================================================
-dataset = load_data(DATASET_NAME,DATASET_CONFIG)
+dataset = load_data(
+    DATASET_NAME,
+    DATASET_CONFIG,
+    data_files=DATASET_FILES,
+)
 
 tokenized_dataset = create_tokenized_dataset(
     dataset,
@@ -98,7 +102,13 @@ if trainer.is_world_process_zero():
     wandb.init(
         entity="abdullah-abbas-ilxonwat",
         project="gpt-from-scratch",
-        config={**vars(config), "stage": STAGE},
+        config={
+    **vars(config),
+    "stage": STAGE,
+    "dataset_name": DATASET_NAME,
+    "dataset_config": DATASET_CONFIG,
+    "dataset_files": DATASET_FILES,
+    },
     )
 # =========================================================================
 # SAVING CHECKPOINITS, RESUMING AND STARTING TRAINING
