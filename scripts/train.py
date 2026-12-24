@@ -49,7 +49,15 @@ collator = create_collator(tokenizer)
 training_args = create_training_args(OUTPUT_DIR,TRAIN_BATCH,EVAL_BATCH,TRAIN_EPOCHES,LR,WEIGHT_DECAY,GRAD_ACCUM_STEPS,
                                      LOSS_ONLY,LR_SCHEDULAR,WARMUP_STEPS,FP16,REPORT_TO,SAVE_STRATEGY,
                                      SAVE_STEPS,LOGGING_STEPS,EVAL_STRATEGY,EVAL_STEPS,)
-trainer = create_trainer(training_args,model,train_dataset,None,,collator)
+
+trainer = create_trainer(
+    training_args,
+    model,
+    train_dataset,
+    None,
+    collator,
+)
+
 if trainer.is_world_process_zero():
     wandb.init(
         entity="abdullah-abbas-ilxonwat",

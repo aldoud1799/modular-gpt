@@ -7,10 +7,12 @@ class GPTModel(nn.Module):
     def __init__(self,config):
         super().__init__()
         self.embedding = nn.Embedding(config.vocab_size,config.n_embd)
+        nn.init.normal_(self.embedding.weight, mean=0.0, std=0.02)
         self.transformer = create_transformer(config)
         self.final_layer_norm = nn.RMSNorm(config.n_embd)
         self.lm_head = nn.Linear(config.n_embd,config.vocab_size)
         self.lm_head.weight = self.embedding.weight #weight tying saves memory
+
     def forward(self, input_ids, attention_mask=None, labels=None):
         x = self.embedding(input_ids)
         x = self.transformer(x)
@@ -26,6 +28,18 @@ class GPTModel(nn.Module):
             )
 
         return output
+    
+    def state_dict(self, destination=None, prefix="", keep_vars=False):
+        state = super().state_dict(
+            destination=destination,
+            prefix=prefix,
+            keep_vars=keep_vars,
+        )
+
+        key = prefix + "lm_head.weight"
+        state[key] = state[key].to(device="cpu", copy=True)
+
+        return state
 
 def load_tokenizer(tokenizer_name):
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
