@@ -18,8 +18,26 @@ elif Path("/content").is_dir():
 else:
     BASE_DIR = Path(__file__).resolve().parents[1]
 
-OUTPUT_DIR = str(BASE_DIR / "outputs" / "modular-gpt")
+STAGE = "general"  # general -> fact-seeking -> code
+
+PREVIOUS_STAGE = {
+    "general": None,
+    "fact-seeking": "general",
+    "code": "fact-seeking",
+}
+
+if STAGE not in PREVIOUS_STAGE:
+    raise ValueError(f"Unknown stage: {STAGE}")
+
+OUTPUT_DIR = str(BASE_DIR / "outputs" / STAGE)
 Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
+
+previous_stage = PREVIOUS_STAGE[STAGE]
+
+PREVIOUS_STAGE_DIR = (
+    BASE_DIR / "outputs" / previous_stage
+    if previous_stage else None
+)
 
 DATASET_NAME = "nvidia/Nemotron-Pretraining-Specialized-v1.2"
 DATASET_CONFIG = "Nemotron-Pretraining-Fact-Seeking"
@@ -90,7 +108,7 @@ def create_model_config(CONTEXT_LENGTH, VOCAB_SIZE, N_EMBD,
 WANDB_ENTITY = "abdullah-abbas-ilxonwat"
 WANDB_PROJECT = "gpt-from-scratch"
 
-WANDB_RUN_ID = "modular-gpt-code-01"
+WANDB_RUN_ID = f"modular-gpt-{STAGE}-01"
 WANDB_RESUME = "allow"
 
 WANDB_LOG_MODEL = "checkpoint"

@@ -12,6 +12,8 @@ import os
 from transformers.trainer_utils import get_last_checkpoint 
 from transformers import AutoTokenizer
 import wandb
+import json
+from pathlib import Path
 # =========================================================================
 # WEIGHTS & BIASES SETTINGS
 # =========================================================================
@@ -27,6 +29,34 @@ os.environ["WANDB_WATCH"] = WANDB_WATCH
 tokenizer = load_tokenizer("gpt2")
 config = create_model_config(CONTEXT_LENGTH,len(tokenizer),N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA)
 model = create_model(config)
+
+
+# Resume the current stage before considering previous-stage weights.
+last_checkpoint = (
+    os.environ.get("RESUME_CHECKPOINT")
+    or get_last_checkpoint(OUTPUT_DIR)
+)
+
+if not last_checkpoint and PREVIOUS_STAGE_DIR is not None:
+    weights_path = PREVIOUS_STAGE_DIR / "model_state.pt"
+    config_path = PREVIOUS_STAGE_DIR / "model_config.json"
+
+    with open(config_path, encoding="utf-8") as f:
+        previous_config = json.load(f)
+
+    if previous_config != vars(config):
+        raise ValueError("Model configuration changed between stages.")
+
+    state = torch.load(
+        weights_path,
+        map_location="cpu",
+        weights_only=True,
+    )
+
+    model.load_state_dict(state, strict=True)
+    del state
+
+    print(f"Starting {STAGE} from {weights_path}")
 # =========================================================================
 # LOADING AND BATCHING DATASET
 # =========================================================================
@@ -62,31 +92,47 @@ if trainer.is_world_process_zero():
     wandb.init(
         entity="abdullah-abbas-ilxonwat",
         project="gpt-from-scratch",
-        config=vars(config),
+        config={**vars(config), "stage": STAGE},
     )
 # =========================================================================
 # SAVING CHECKPOINITS, RESUMING AND STARTING TRAINING
 # =========================================================================
-os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-last_checkpoint = (
-    os.environ.get("RESUME_CHECKPOINT")
-    or get_last_checkpoint(OUTPUT_DIR)
-)
-
-if last_checkpoint: 
-    training_result = trainer.train(resume_from_checkpoint=last_checkpoint)
-else: 
+if last_checkpoint:
+    training_result = trainer.train(
+        resume_from_checkpoint=last_checkpoint
+    )
+else:
     training_result = trainer.train()
 
 model_output_dir = os.path.join(
     OUTPUT_DIR,
     f"final-step-{trainer.state.global_step}",
 )
+
 trainer.save_model(model_output_dir)
-tokenizer.save_pretrained(model_output_dir)
-print(f"Model and Tokenizer are saved at {model_output_dir}")
-print(f"Model Metrcis: {training_result.metrics}")
 
 if trainer.is_world_process_zero():
+    tokenizer.save_pretrained(model_output_dir)
+
+    weights_path = Path(OUTPUT_DIR) / "model_state.pt"
+    config_path = Path(OUTPUT_DIR) / "model_config.json"
+
+    unwrapped = trainer.accelerator.unwrap_model(trainer.model)
+    torch.save(unwrapped.state_dict(), weights_path)
+
+    with open(config_path, "w", encoding="utf-8") as f:
+        json.dump(vars(config), f, indent=2)
+
+    # Preserve stage-transfer files across Kaggle sessions.
+    artifact = wandb.Artifact(
+        f"modular-gpt-{STAGE}",
+        type="model",
+    )
+    artifact.add_file(str(weights_path))
+    artifact.add_file(str(config_path))
+    wandb.log_artifact(artifact)
+
+    print(f"Completed {STAGE}; weights saved at {weights_path}")
+    print(f"Model metrics: {training_result.metrics}")
+
     wandb.finish()
