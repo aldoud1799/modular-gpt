@@ -26,7 +26,6 @@ DATASET_CONFIG = "Nemotron-Pretraining-Fact-Seeking"
 
 TRAIN_BATCH =1
 EVAL_BATCH =1
-MAX_STEPS = -1
 TRAIN_EPOCHES =1
 LR = 1e-4
 WEIGHT_DECAY =0.01

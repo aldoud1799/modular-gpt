@@ -25,7 +25,7 @@ os.environ["WANDB_WATCH"] = WANDB_WATCH
 # CREATING TOKENIZER,CONFIG AND MODEL
 # =========================================================================
 tokenizer = load_tokenizer("gpt2")
-config = create_model_config(CONTEXT_LENGTH,BATCH_SIZE,len(tokenizer),N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA)
+config = create_model_config(CONTEXT_LENGTH,len(tokenizer),N_EMBD,N_HEAD,N_LAYER,N_KV_HEAD,HIDDEN_DIM,DROPOUT,ROPE_THETA)
 model = create_model(config)
 # =========================================================================
 # LOADING AND BATCHING DATASET
@@ -39,7 +39,7 @@ tokenized_dataset = create_tokenized_dataset(
     config.context_length,
 )
 
-train_dataset = tokenized_dataset["train"]
+train_dataset = tokenized_dataset
 #eval_dataset = tokenized_dataset["validation"]
 
 collator = create_collator(tokenizer)
@@ -49,7 +49,7 @@ collator = create_collator(tokenizer)
 training_args = create_training_args(OUTPUT_DIR,TRAIN_BATCH,EVAL_BATCH,TRAIN_EPOCHES,LR,WEIGHT_DECAY,GRAD_ACCUM_STEPS,
                                      LOSS_ONLY,LR_SCHEDULAR,WARMUP_STEPS,FP16,REPORT_TO,SAVE_STRATEGY,
                                      SAVE_STEPS,LOGGING_STEPS,EVAL_STRATEGY,EVAL_STEPS,)
-trainer = create_trainer(training_args,model,train_dataset,eval_dataset,collator)
+trainer = create_trainer(training_args,model,train_dataset,None,,collator)
 if trainer.is_world_process_zero():
     wandb.init(
         entity="abdullah-abbas-ilxonwat",

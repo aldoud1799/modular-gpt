@@ -1,12 +1,12 @@
 from datasets import load_dataset
-from transformers import DataCollatorForLanguageModeling
+from transformers import default_data_collator
 
 def load_data(dataset_name,dataset_config):
     dataset = load_dataset(
     dataset_name,
     dataset_config,
     split="train",
-    streaming=True,
+    streaming=False,
     token=True,
 )
     return dataset
@@ -47,7 +47,10 @@ def tokenize_and_pack(batch, tokenizer, context_length):
         for i in range(0, usable_length, context_length)
     ]
 
-    return {"input_ids": blocks}
+    return {
+    "input_ids": blocks,
+    "labels": [block.copy() for block in blocks],
+    }
 
 def create_tokenized_dataset(dataset,split,tokenizer,context_length):
     tokenized_dataset = dataset.map(
@@ -63,5 +66,4 @@ def create_tokenized_dataset(dataset,split,tokenizer,context_length):
     return tokenized_dataset
 
 def create_collator(tokenizer):
-    collator = DataCollatorForLanguageModeling(tokenizer=tokenizer,mlm=False)
-    return collator
+    return default_data_collator
