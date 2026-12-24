@@ -11,12 +11,18 @@ import math
 import os
 from transformers.trainer_utils import get_last_checkpoint 
 from transformers import AutoTokenizer
-import wandb
 import json
 from pathlib import Path
+
 # =========================================================================
 # WEIGHTS & BIASES SETTINGS
 # =========================================================================
+import wandb
+from kaggle_secrets import UserSecretsClient
+
+wandb.login(
+    key=UserSecretsClient().get_secret("W&B")
+)
 os.environ["WANDB_ENTITY"] = WANDB_ENTITY
 os.environ["WANDB_PROJECT"] = WANDB_PROJECT
 os.environ["WANDB_RUN_ID"] = WANDB_RUN_ID
