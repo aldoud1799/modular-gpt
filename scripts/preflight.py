@@ -3,7 +3,6 @@ from src.model_config import *
 
 positive_integers = {
     "CONTEXT_LENGTH":CONTEXT_LENGTH,
-    "BATCH_SIZE":BATCH_SIZE,
     "N_EMBD":N_EMBD,
     "N_HEAD":N_HEAD,
     "N_KV_HEAD":N_KV_HEAD,
@@ -14,7 +13,6 @@ positive_integers = {
     "GRAD_ACCUM_STEPS": GRAD_ACCUM_STEPS,
     "SAVE_STEPS": SAVE_STEPS,
     "LOGGING_STEPS": LOGGING_STEPS,
-    "EVAL_STEPS": EVAL_STEPS,
 }
 for name, value in positive_integers.items():
     if type(value) is not int or value <= 0:
