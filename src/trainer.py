@@ -21,6 +21,8 @@ def create_training_args(output_dir,train_batch,eval_batch,train_epoches,lr,weig
         eval_strategy=eval_strategy,
         eval_steps = eval_steps,
         save_total_limit=1,
+        optim="adamw_bnb_8bit",
+        ddp_find_unused_parameters=False,
     )
     return trainig_args
 
