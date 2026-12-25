@@ -6,6 +6,7 @@ from src.dataset import *
 from src.model_config import *
 from src.model import *
 from src.trainer import *
+from scripts.prepare_dataset import load_prepared_data
 import torch
 import math
 import os
@@ -66,10 +67,13 @@ if not last_checkpoint and PREVIOUS_STAGE_DIR is not None:
 # =========================================================================
 # LOADING AND BATCHING DATASET
 # =========================================================================
-dataset = load_data(
-    DATASET_NAME,
-    DATASET_CONFIG,
-    data_files=DATASET_FILES,
+train_dataset, prepared_artifact_ref = load_prepared_data(
+    tokenizer
+)
+
+print(
+    f"Using prepared dataset: {prepared_artifact_ref}",
+    flush=True,
 )
 
 tokenized_dataset = create_tokenized_dataset(
@@ -100,15 +104,21 @@ trainer = create_trainer(
 
 if trainer.is_world_process_zero():
     wandb.init(
-        entity="abdullah-abbas-ilxonwat",
-        project="gpt-from-scratch",
+        entity=WANDB_ENTITY,
+        project=WANDB_PROJECT,
         config={
-    **vars(config),
-    "stage": STAGE,
-    "dataset_name": DATASET_NAME,
-    "dataset_config": DATASET_CONFIG,
-    "dataset_files": DATASET_FILES,
-    },
+            **vars(config),
+            "stage": STAGE,
+            "dataset_name": DATASET_NAME,
+            "dataset_config": DATASET_CONFIG,
+            "dataset_files": DATASET_FILES,
+            "prepared_dataset_artifact": prepared_artifact_ref,
+        },
+    )
+
+    wandb.use_artifact(
+        prepared_artifact_ref,
+        type="dataset",
     )
 # =========================================================================
 # SAVING CHECKPOINITS, RESUMING AND STARTING TRAINING
