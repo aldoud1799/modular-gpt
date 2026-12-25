@@ -76,16 +76,6 @@ print(
     flush=True,
 )
 
-tokenized_dataset = create_tokenized_dataset(
-    dataset,
-    "train",
-    tokenizer,
-    config.context_length,
-)
-
-train_dataset = tokenized_dataset
-#eval_dataset = tokenized_dataset["validation"]
-
 collator = create_collator(tokenizer)
 # =========================================================================
 # CREATING TAINING_ARGS AND TRAINER
