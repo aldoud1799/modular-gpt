@@ -57,23 +57,46 @@ class GQA(nn.Module):
         self.rope = RoPE(config)
         self.register_buffer("causal_mask",torch.tril(torch.ones(self.context_length,self.context_length)))
         self.dropout = nn.Dropout(self.dropout)
-    def forward(self,x):
-        batch_size,context_length , _ = x.shape
-        q = self.q_proj(x).reshape(batch_size,context_length,self.n_head,self.head_dim).transpose(1,2) #(batch_size,n_embd,context_length,head_dim) #why head_dim and not n_head?
-        k = self.k_proj(x).reshape(batch_size,context_length,self.n_kv_head,self.head_dim).transpose(1,2)
-        v = self.v_proj(x).reshape(batch_size,context_length,self.n_kv_head,self.head_dim).transpose(1,2)
+        def forward(self, x):
+        batch_size, context_length, _ = x.shape
+
+        # Project inputs into query, key, and value heads.
+        q = self.q_proj(x).reshape(
+            batch_size, context_length, self.n_head, self.head_dim
+        ).transpose(1, 2)
+
+        k = self.k_proj(x).reshape(
+            batch_size, context_length, self.n_kv_head, self.head_dim
+        ).transpose(1, 2)
+
+        v = self.v_proj(x).reshape(
+            batch_size, context_length, self.n_kv_head, self.head_dim
+        ).transpose(1, 2)
+
+        # Apply rotary position embeddings.
         q = self.rope(q)
         k = self.rope(k)
-        k = k.repeat_interleave(self.n_rep,dim=1) #repeats heads
-        v = v.repeat_interleave(self.n_rep,dim=1) #repeats heads
-        attention_scores = ((q @ k.transpose(-1,-2)) / math.sqrt(self.head_dim))
-        mask = self.causal_mask[:context_length, :context_length]
-        attention_scores = attention_scores.masked_fill(mask == 0,float("-inf"))
-        attention_weights = torch.softmax(attention_scores,dim=-1)
-        attention_weights = self.dropout(attention_weights)
-        attention_output = attention_weights @ v 
-        attention_output = attention_output.transpose(1,2).reshape(batch_size,context_length,self.n_embd)
+
+        # Match the number of key/value heads to query heads.
+        k = k.repeat_interleave(self.n_rep, dim=1)
+        v = v.repeat_interleave(self.n_rep, dim=1)
+
+        # Built-in scaled dot-product attention.
+        # is_causal=True prevents attending to future tokens.
+        attention_output = nn.functional.scaled_dot_product_attention(
+            q,
+            k,
+            v,
+            dropout_p=self.dropout.p if self.training else 0.0,
+            is_causal=True,
+        )
+
+        # Merge attention heads and apply the existing output layers.
+        attention_output = attention_output.transpose(1, 2).reshape(
+            batch_size, context_length, self.n_embd
+        )
         attention_output = self.dropout(attention_output)
+
         return self.o_proj(attention_output)
 # =========================================================================
 # TRANSFORMER BLOCK
