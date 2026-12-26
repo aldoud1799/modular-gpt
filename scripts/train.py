@@ -96,6 +96,8 @@ if trainer.is_world_process_zero():
     wandb.init(
         entity=WANDB_ENTITY,
         project=WANDB_PROJECT,
+        id="niyzsgn0",
+        resume="must",
         config={
             **vars(config),
             "stage": STAGE,
