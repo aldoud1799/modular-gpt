@@ -84,6 +84,14 @@ training_args = create_training_args(OUTPUT_DIR,TRAIN_BATCH,EVAL_BATCH,TRAIN_EPO
                                      LOSS_ONLY,LR_SCHEDULAR,WARMUP_STEPS,FP16,REPORT_TO,SAVE_STRATEGY,
                                      SAVE_STEPS,LOGGING_STEPS,EVAL_STRATEGY,EVAL_STEPS,)
 
+# Total optimizer updates, INCLUDING the restored first 1500.
+training_args.max_steps = 152_588
+
+# Enable only for the first transition to the expanded dataset.
+training_args.ignore_data_skip = (
+    os.environ.get("DATASET_CHANGED", "0") == "1"
+)
+
 trainer = create_trainer(
     training_args,
     model,
@@ -96,8 +104,8 @@ if trainer.is_world_process_zero():
     wandb.init(
         entity=WANDB_ENTITY,
         project=WANDB_PROJECT,
-        id="niyzsgn0",
-        resume="must",
+        id=WANDB_RUN_ID,
+        resume=WANDB_RESUME,
         config={
             **vars(config),
             "stage": STAGE,

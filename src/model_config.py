@@ -23,9 +23,7 @@ STAGE = "general"
 DATASET_NAME = "HuggingFaceFW/fineweb-edu"
 DATASET_CONFIG = "sample-10BT"
 
-DATASET_FILES = {
-    "train": ["sample/10BT/000_00000.parquet"],
-}
+DATASET_FILES = None
 
 """
 STAGE = "general"
@@ -120,7 +118,7 @@ def create_model_config(CONTEXT_LENGTH, VOCAB_SIZE, N_EMBD,
 WANDB_ENTITY = "abdullah-abbas-ilxonwat"
 WANDB_PROJECT = "gpt-from-scratch"
 
-WANDB_RUN_ID = f"modular-gpt-{STAGE}-01"
+WANDB_RUN_ID = "modular-gpt-general-10b-01"
 WANDB_RESUME = "allow"
 
 WANDB_LOG_MODEL = "checkpoint"

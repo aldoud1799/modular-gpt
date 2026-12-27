@@ -23,14 +23,15 @@ from src.model_config import (
 PREPARED_DIR = (
     Path(BASE_DIR)
     / "prepared_datasets"
-    / f"{STAGE}-gpt2-{CONTEXT_LENGTH}"
+    / f"{STAGE}-10b-gpt2-{CONTEXT_LENGTH}"
 )
+
 
 # Keep the artifact reference outside the uploaded directory.
 REF_FILE = PREPARED_DIR.with_suffix(".artifact.txt")
 
 ARTIFACT_NAME = (
-    f"modular-gpt-{STAGE}-prepared-gpt2-{CONTEXT_LENGTH}"
+    f"modular-gpt-{STAGE}-10b-prepared-gpt2-{CONTEXT_LENGTH}"
 )
 
 
